@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Augmentic Accounting - AI Agents</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(135deg, #1a1a1a, #2b2b2b);
+                color: #ffffff;
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 40px;
+                padding: 20px;
+                background: linear-gradient(135deg, #2b2b2b, #000000);
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                border: 2px solid #444444;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+                font-weight: 700;
+                margin-bottom: 10px;
+            }
+
+            .header p {
+                font-size: 1.1rem;
+                color: #cccccc;
+                font-weight: 400;
+            }
+
+            .agents-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+                gap: 25px;
+                margin-bottom: 40px;
+            }
+
+            .agent-card {
+                background: linear-gradient(135deg, #2b2b2b, #1a1a1a);
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                border: 2px solid #444444;
+                overflow: hidden;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .agent-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            }
+
+            .agent-header {
+                background: linear-gradient(135deg, #444444, #666666);
+                padding: 20px;
+            }
+
+            .agent-name {
+                font-size: 1.4rem;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+
+            .agent-content {
+                padding: 20px;
+            }
+
+            .agent-description {
+                color: #cccccc;
+                line-height: 1.6;
+                margin-bottom: 20px;
+                font-size: 0.95rem;
+            }
+
+            .agent-tools {
+                margin-bottom: 20px;
+            }
+
+            .tools-title {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: #999999;
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .tools-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .tool-tag {
+                background: linear-gradient(135deg, #333333, #555555);
+                color: #cccccc;
+                padding: 4px 10px;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                border: 1px solid #666666;
+            }
+
+            .agent-actions {
+                text-align: center;
+            }
+
+            .chat-button {
+                background: linear-gradient(135deg, #444444, #666666);
+                color: #ffffff;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-family: 'Poppins', sans-serif;
+                font-weight: 600;
+                font-size: 1rem;
+                cursor: pointer;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                position: relative;
+            }
+
+            .chat-button:not(.disabled):hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            }
+
+            .chat-button:not(.disabled):active {
+                transform: translateY(0);
+            }
+
+            .chat-button.disabled {
+                background: linear-gradient(135deg, #333333, #555555);
+                color: #888888;
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+
+            .chat-button.disabled:hover {
+                transform: none;
+                box-shadow: none;
+            }
+
+            .status-indicator {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            .status-active .status-indicator {
+                background: linear-gradient(135deg, #4CAF50, #45a049);
+                color: #ffffff;
+            }
+
+            .status-inactive .status-indicator {
+                background: linear-gradient(135deg, #f44336, #d32f2f);
+                color: #ffffff;
+            }
+
+            .checkmark {
+                font-size: 14px;
+                margin-right: 2px;
+            }
+
+            .no-agents {
+                text-align: center;
+                padding: 60px 20px;
+                background: linear-gradient(135deg, #2b2b2b, #1a1a1a);
+                border-radius: 12px;
+                border: 2px solid #444444;
+            }
+
+            .no-agents h2 {
+                font-size: 1.5rem;
+                margin-bottom: 10px;
+                color: #cccccc;
+            }
+
+            .no-agents p {
+                color: #999999;
+                font-size: 1rem;
+            }
+
+            /* Responsive design */
+            @media (max-width: 768px) {
+                .agents-grid {
+                    grid-template-columns: 1fr;
+                    gap: 20px;
+                }
+
+                .header h1 {
+                    font-size: 2rem;
+                }
+
+                .agent-card {
+                    margin: 0 10px;
+                }
+
+                .agent-name {
+                    font-size: 1.2rem;
+                }
+            }
+
+            @media (max-width: 480px) {
+                body {
+                    padding: 15px;
+                }
+
+                .header {
+                    padding: 15px;
+                    margin-bottom: 30px;
+                }
+
+                .header h1 {
+                    font-size: 1.8rem;
+                }
+
+                .agent-header,
+                .agent-content {
+                    padding: 15px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>AI Agents</h1>
+                <p>Choose an agent to start a conversation and get help with your accounting questions</p>
+            </div>
+
+            {% if agents %}
+            <div class="agents-grid">
+                {% for agent in agents %}
+                <div class="agent-card status-{{ agent.status.lower() }}">
+                    <div class="agent-header">
+                        <h2 class="agent-name">{{ agent.agent_name }}</h2>
+                    </div>
+                    <div class="agent-content">
+                        <p class="agent-description">{{ agent.agent_description }}</p>
+
+                        {% if agent.tools %}
+                        <div class="agent-tools">
+                            <div class="tools-title">Available Tools</div>
+                            <div class="tools-list">
+                                {% for tool in agent.tools %}
+                                <span class="tool-tag">{{ tool.title }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="agent-actions">
+                            {% if agent.status.lower() == "active" %}
+                            <a href="/agents/{{ agent.agent_slug }}/chat" class="chat-button">
+                                <span class="status-indicator">✓</span>
+                                Start Chat
+                            </a>
+                            {% else %}
+                            <span class="chat-button disabled">
+                                <span class="status-indicator">✗</span>
+                                Start Chat (Inactive)
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-agents">
+                <h2>No Agents Available</h2>
+                <p>There are currently no agents configured in the system.</p>
+            </div>
+            {% endif %}
+        </div>
+    </body>
+</html>
